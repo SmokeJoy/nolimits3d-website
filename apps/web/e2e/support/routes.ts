@@ -1,6 +1,7 @@
 import { getSitemapPaths } from '../../scripts/generate-sitemap';
+import { pageMeta } from '../../src/routes/public/navigation';
 
-/** Every sitemap page, plus PrintFlow, which is reachable but only as Coming Soon. */
+/** Every page a visitor can open, including the ones left out of the sitemap. */
 export function allPublicRoutes(): readonly string[] {
-  return [...getSitemapPaths(), '/printflow'];
+  return [...new Set([...getSitemapPaths(), ...Object.keys(pageMeta)])];
 }
