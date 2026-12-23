@@ -79,8 +79,15 @@ jobs:
       - name: Scope and private-route guard
         run: pnpm guard:scope
 
+      - name: Local migration dry-run
+        run: pnpm migration:dry-run -- --evidence "$MIGRATION_EVIDENCE"
+        env:
+          MIGRATION_EVIDENCE: ${{ runner.temp }}/migration-dry-run.json
+
       - name: Migration dry-run guard
         run: pnpm guard:migrations
+        env:
+          ATLAS_MIGRATION_EVIDENCE: ${{ runner.temp }}/migration-dry-run.json
 
       - name: Documentation source binding
         run: pnpm guard:source-bindings

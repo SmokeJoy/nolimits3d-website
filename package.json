@@ -12,7 +12,8 @@
   "scripts": {
     "build": "pnpm --recursive --if-present build",
     "dependency:audit": "node scripts/guards/dependency-audit.mjs",
-    "format:check": "prettier --check --ignore-unknown --no-error-on-unmatched-pattern package.json pnpm-workspace.yaml tsconfig.json eslint.config.js .prettierrc .env.example .github/**/* apps/**/* docs/source-bindings/**/* packages/**/* scripts/guards/**/* supabase/**/*",
+    "format:check": "prettier --check --ignore-unknown --no-error-on-unmatched-pattern package.json pnpm-workspace.yaml tsconfig.json eslint.config.js .prettierrc .env.example .github/**/* apps/**/* docs/source-bindings/**/* packages/**/* scripts/guards/**/* scripts/migrations/**/* supabase/**/*",
+    "migration:dry-run": "node scripts/migrations/local-migration-dry-run.mjs",
     "governance:codex-native": "python scripts/governance/codex_native_team_test.py --repo .",
     "guard:migrations": "node scripts/guards/migration-guard.mjs",
     "guard:scope": "node scripts/guards/scope-guard.mjs",
@@ -25,14 +26,14 @@
     "supabase:start": "supabase start",
     "supabase:status": "supabase status --output json",
     "supabase:stop": "supabase stop",
-    "test": "node --test scripts/guards/guards.test.mjs && pnpm --filter @atlas/ui --if-present test && pnpm --filter @atlas/web --if-present test",
+    "test": "node --test scripts/guards/guards.test.mjs scripts/guards/migration-guard.test.mjs && pnpm --filter @atlas/ui --if-present test && pnpm --filter @atlas/web --if-present test",
     "test:e2e": "pnpm --filter @atlas/web --if-present test:e2e",
     "toolchain:check": "node scripts/guards/toolchain-guard.mjs",
     "typecheck": "pnpm --recursive --if-present typecheck"
   },
   "pnpm": {
     "overrides": {
-      "brace-expansion": "5.0.9",
+      "brace-expansion": "5.0.12",
       "@hono/node-server@<2.0.5": ">=2.0.5",
       "fast-uri@>=3.0.0 <=3.1.3": ">=3.1.4",
       "postcss@<=8.5.22": ">=8.5.23",
@@ -40,9 +41,16 @@
       "ip-address@<=10.3.0": ">=10.3.1",
       "ip-address@>=10.1.1 <=10.2.1": ">=10.2.2",
       "ip-address@>=10.1.1 <=10.2.0": ">=10.2.1",
+      "ip-address@>=10.0.0 <10.7.4": "10.7.4",
       "hono@<4.12.34": ">=4.12.34",
       "js-yaml": "4.3.1",
-      "nanoid": "3.3.18"
+      "fast-uri@>=4.0.0 <4.2.3": "4.2.3",
+      "systeminformation@<5.33.16": "5.33.16",
+      "undici@>=7.0.0 <7.30.1": "7.30.1",
+      "nanoid@>=3.0.0 <3.3.18": "3.3.18",
+      "source-map-js@<1.2.2": "1.2.2",
+      "minimatch@>=7.0.0 <11.0.1": "11.0.8",
+      "vite@>=8.0.0 <8.2.0": "8.1.7"
     }
   },
   "devDependencies": {

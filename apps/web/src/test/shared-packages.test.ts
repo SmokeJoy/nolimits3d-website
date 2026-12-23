@@ -26,8 +26,28 @@ describe('Shared workspace packages (M001-B / M001-C)', () => {
     expect(typeof config).toBe('object');
   });
 
+  it('limits @atlas/domain to the approved WPR-M2 client-data contract export allowlist (scope guard)', () => {
+    expect(Object.keys(domain).sort()).toEqual([
+      'CLIENT_DATA_STATUS',
+      'CLIENT_DATA_STATUS_VALUES',
+      'GOVERNED_CLIENT_DATA_FIELDS',
+      'isProductionReadyClientData',
+      'validateClientDataManifest',
+    ]);
+  });
+
+  it('limits @atlas/api-contracts to the approved WPR-M2 data API contract export allowlist (scope guard)', () => {
+    expect(Object.keys(apiContracts).sort()).toEqual([
+      'CLIENT_DATA_API_OPERATIONS',
+      'CLIENT_DATA_API_OPERATION_VALUES',
+      'CLIENT_DATA_CAPABILITY',
+      'CLIENT_DATA_CAPABILITY_VALUES',
+      'validateClientDataCommand',
+    ]);
+  });
+
   it('keeps the not-yet-started scaffolds empty of business exports (scope guard)', () => {
-    for (const moduleNamespace of [domain, apiContracts, config] as Record<string, unknown>[]) {
+    for (const moduleNamespace of [config] as Record<string, unknown>[]) {
       expect(Object.keys(moduleNamespace)).toHaveLength(0);
     }
   });
