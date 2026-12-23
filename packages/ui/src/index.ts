@@ -18,6 +18,7 @@ export {
   type StatusIndicatorStatus,
 } from './components/status-indicator';
 export { Input, type InputProps } from './components/input';
+export { Textarea, type TextareaProps } from './components/textarea';
 export { FormField, type FormFieldProps } from './components/form-field';
 export {
   Dialog,
