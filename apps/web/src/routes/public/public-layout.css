@@ -1,298 +1,184 @@
 /**
- * Layout for the public site shell (global nav, footer) and the homepage
- * sections (TSK-M003-WEB-D1).
- *
- * Hand-written CSS, not Tailwind utility classes: `@atlas/ui`'s Tailwind
- * build only scans `packages/ui/src` for class names in use (verified
- * empirically -- a probe utility class added under `apps/web` did not reach
- * the compiled `packages/ui/dist/styles.css`), so utility class names
- * written in this app would compile to nothing. This file instead consumes
- * the design tokens `@atlas/ui`'s stylesheet always exposes as CSS custom
- * properties on `:root` (see `packages/ui/styles/global.css`), regardless of
- * Tailwind's content scan.
+ * Public site styles. Colours, spacing, motion and radii come from the
+ * `@atlas/ui` tokens; the two type settings below are the only local additions.
  */
+:root {
+  --font-site: 'Archivo Variable', var(--font-family-ui);
+  --type-hero: clamp(2.375rem, 1.4rem + 4vw, 4.5rem);
+  --surface-soft: color-mix(in srgb, var(--palette-white) 5%, var(--bg-canvas));
+  --type-section: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  --type-lede: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  --page-width: 75rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
 
-/**
- * Real bug found by a live browser color-scheme check, not by axe (jsdom
- * can't render color at all -- Sprint 4's a11y suite explicitly disabled
- * that rule for this exact reason): dark is `@atlas/ui`'s unconditional
- * `:root` default (no `@media (prefers-color-scheme)` gating -- it only
- * changes via an explicit `.light`/`[data-theme="light"]` class this app
- * never sets), so `--bg-canvas`/`--text-primary` are always the dark values.
- * `.site-header`/`.site-footer` below already apply `--bg-canvas`
- * explicitly and render correctly. Nothing did the same for `body`, so the
- * page's own content area fell through to the *browser's* UA default
- * background for an unstyled element -- which, unlike this app's tokens,
- * DOES follow the visitor's OS/browser color-scheme preference. On a
- * dark-mode browser (this machine's default) that default happened to look
- * plausible; on a light-mode browser it produced explicit white text
- * (`--text-primary`) on a light UA background -- confirmed by emulating
- * `prefers-color-scheme: light` and screenshotting the actual result, not
- * assumed. Setting the same token explicitly on `body` makes the app's
- * intended (currently dark-only) theme render identically for every
- * visitor, independent of their browser's own preference.
- */
 body {
   background: var(--bg-canvas);
   color: var(--text-primary);
+  font-family: var(--font-site);
+  font-size: var(--font-size-scale-body);
+  line-height: 1.6;
+  margin: 0;
+}
+
+h1,
+h2,
+.site-header__brand,
+.site-footer__payoff,
+.need-list__need,
+.material-list dt {
+  font-stretch: 118%;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--type-section);
+  margin: 0 0 var(--space-8);
+}
+
+h3 {
+  font-size: var(--font-size-scale-h5);
+  font-weight: 650;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+:is(a, button, summary, input, select, textarea, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+#main-content:focus-visible {
+  outline: none;
+}
+
+.lede {
+  color: var(--palette-gray-300);
+  font-size: var(--type-lede);
+  max-width: 38rem;
 }
 
 .skip-link {
   position: absolute;
   left: -9999px;
-  top: 0;
+  top: var(--space-4);
   background: var(--accent-primary);
   color: var(--accent-primary-foreground);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
   z-index: var(--z-index-toast);
-  text-decoration: none;
-  font-weight: 600;
 }
 
 .skip-link:focus {
   left: var(--space-4);
-  top: var(--space-4);
 }
 
-/* `#main-content` is a skip-link focus target (`AppShell.tsx`,
-   `tabIndex={-1}`), not an interactive control -- it still needs a visible
-   focus indicator (WCAG 2.2 AA) for the moment the skip link activates. */
-#main-content:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
-}
+/* Header */
 
 .site-header {
+  align-items: center;
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-default);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-6);
-  border-bottom: 1px solid var(--border-default);
-  background: var(--bg-canvas);
+  justify-content: space-between;
+  padding: var(--space-3) max(var(--gutter), calc((100% - var(--page-width)) / 2 + var(--gutter)));
+  position: sticky;
+  top: 0;
+  z-index: var(--z-index-sticky);
 }
 
 .site-header__brand {
-  font-size: var(--font-size-scale-h4);
-  font-weight: 700;
   color: var(--text-primary);
+  font-size: 1.375rem;
   text-decoration: none;
-  white-space: nowrap;
 }
 
-.site-header__nav-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-8);
+.site-header__brand span {
+  color: var(--accent-primary);
 }
 
-.site-nav__list,
-.utility-nav__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-nav__list a,
-.utility-nav__list a,
-.footer-sitemap__list a,
-.site-footer__contact a,
-.footer-other__list a {
-  color: var(--text-primary);
-  text-decoration: none;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  display: inline-block;
-}
-
-.utility-nav__list a,
-.footer-other__list a {
-  color: var(--text-secondary);
-}
-
-.site-nav__list a:hover,
-.utility-nav__list a:hover,
-.footer-sitemap__list a:hover,
-.site-footer__contact a:hover,
-.footer-other__list a:hover {
-  background: var(--bg-surface-hover);
-  color: var(--text-primary);
-}
-
-.site-nav__list a:focus-visible,
-.utility-nav__list a:focus-visible,
-.footer-sitemap__list a:focus-visible,
-.site-footer__contact a:focus-visible,
-.footer-other__list a:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.site-footer {
-  border-top: 1px solid var(--border-default);
-  background: var(--bg-canvas);
-  padding: var(--space-12) var(--space-6) var(--space-6);
-  color: var(--text-secondary);
-}
-
-.site-footer__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-8);
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.site-footer__heading {
-  font-size: var(--font-size-scale-h6);
-  color: var(--text-primary);
-  margin: 0 0 var(--space-3);
-}
-
-.footer-sitemap__list,
-.footer-other__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.footer-sitemap__list a,
-.footer-other__list a {
-  padding: 0;
-  display: inline;
-}
-
-.site-footer__contact {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: var(--font-size-scale-small);
-}
-
-.site-footer__bottom {
-  max-width: 1200px;
-  margin: var(--space-8) auto 0;
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--border-default);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-4);
-  font-size: var(--font-size-scale-small);
-}
-
-.home-section {
-  padding: var(--space-12) var(--space-6);
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.home-section + .home-section {
-  border-top: 1px solid var(--border-default);
-}
-
-.home-section__heading {
-  font-size: var(--font-size-scale-h2);
-  line-height: var(--line-height-tight);
-  color: var(--text-primary);
-  margin: 0 0 var(--space-4);
-}
-
-.home-section__hero-heading {
-  font-size: var(--font-size-scale-h1);
-  line-height: var(--line-height-tight);
-  color: var(--text-primary);
-  margin: 0 0 var(--space-4);
-  max-width: 20ch;
-}
-
-.home-section__lede {
-  font-size: var(--font-size-scale-body);
-  color: var(--text-secondary);
-  max-width: 65ch;
-}
-
-.home-section__question {
-  font-size: var(--font-size-scale-h4);
-  color: var(--text-primary);
-  margin: var(--space-8) 0 0;
-}
-
-.intent-grid,
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-6);
-  margin: var(--space-6) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.intent-card-link {
-  display: block;
-  text-decoration: none;
+.site-header__toggle {
+  background: none;
+  border: 1px solid var(--palette-gray-500);
+  border-radius: var(--radius-md);
   color: inherit;
-  border-radius: var(--radius-lg);
-  height: 100%;
+  cursor: pointer;
+  display: none;
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
 }
 
-.intent-card-link:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+.site-nav,
+.site-nav ul {
+  align-items: center;
+  display: flex;
+  gap: var(--space-6);
 }
+
+.site-nav ul,
+.site-footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav ul a {
+  color: var(--palette-gray-300);
+  display: block;
+  padding: var(--space-3) 0;
+  text-decoration: none;
+}
+
+.site-nav ul a:hover,
+.site-nav ul a.active {
+  color: var(--text-primary);
+}
+
+.site-nav ul a.active {
+  box-shadow: inset 0 -2px var(--accent-primary);
+}
+
+/* Actions */
 
 .cta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-top: var(--space-6);
+  gap: var(--space-3);
+  margin-top: var(--space-8);
 }
 
-/**
- * Visual language for navigational CTAs, matching `@atlas/ui`'s Button
- * component (same tokens, same touch-target sizing) without reusing Button
- * itself: Base UI's Button always attaches `role="button"` when rendered
- * through a non-native `render` target (`nativeButton={false}`), which
- * overrides the anchor's native `link` role -- confirmed by a failing role
- * query in `apps/web/src/test/public-home.test.tsx` during development. The
- * Primitive Inventory is explicit that hyperlinks must keep native `<a>`
- * semantics and that Button carries no "link" variant, so CTAs that
- * navigate use this class on a real `Link`/`<a>` instead of Button.
- */
 .cta-link {
-  display: inline-flex;
   align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 650;
   justify-content: center;
-  gap: var(--space-2);
+  min-height: 3.25rem;
+  padding: 0 var(--space-6);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.cta-link--small {
   min-height: 2.75rem;
   padding: 0 var(--space-4);
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
-}
-
-.cta-link:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 .cta-link--primary {
-  background: var(--button-bg-primary);
-  color: var(--button-text-primary);
+  background: var(--accent-primary);
+  color: var(--accent-primary-foreground);
 }
 
 .cta-link--primary:hover {
@@ -300,94 +186,688 @@ body {
 }
 
 .cta-link--secondary {
-  background: var(--button-bg-secondary);
-  color: var(--button-text-secondary);
-  border: 1px solid var(--button-border-secondary);
-}
-
-.cta-link--secondary:hover {
-  background: var(--bg-surface-hover);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cta-link {
-    transition: none;
-  }
-}
-
-.timeline-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: var(--space-6) 0 0;
-  padding: 0;
-  counter-reset: timeline;
-}
-
-.timeline-list li {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-}
-
-.timeline-list li::before {
-  counter-increment: timeline;
-  content: counter(timeline);
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: var(--radius-full);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  font-size: var(--font-size-scale-small);
+  border-color: var(--palette-gray-500);
   color: var(--text-primary);
 }
 
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
+.cta-link--secondary:hover {
+  background: var(--bg-surface-active);
 }
 
-.chip-row + .chip-row {
+.text-link {
+  background: none;
+  border: 0;
+  color: var(--text-primary);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+/* Homepage */
+
+.hero {
+  align-items: center;
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  margin: 0 auto;
+  max-width: var(--page-width);
+  min-height: min(44rem, calc(100svh - 5rem));
+  padding: var(--space-12) var(--gutter);
+}
+
+.hero h1 {
+  font-size: var(--type-hero);
+  margin: 0 0 var(--space-6);
+}
+
+.layered-object {
+  display: block;
+  height: auto;
+  justify-self: center;
+  max-height: 38rem;
+  width: 100%;
+}
+
+.layered-object__layer {
+  animation: layer-in var(--duration-slow) var(--ease-enter) backwards;
+}
+
+.layered-object__layer--built {
+  fill: var(--palette-gray-800);
+  stroke: var(--palette-gray-400);
+  stroke-width: 1.1;
+}
+
+.layered-object__layer--current {
+  fill: var(--palette-gray-800);
+  filter: drop-shadow(0 0 10px var(--accent-primary));
+  stroke: var(--accent-primary);
+  stroke-width: 3;
+}
+
+.layered-object__layer--planned {
+  fill: none;
+  stroke: var(--palette-gray-500);
+  stroke-dasharray: 3 5;
+  stroke-width: 1;
+}
+
+@keyframes layer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+.band {
+  border-top: 1px solid var(--border-default);
+  margin: 0 auto;
+  max-width: calc(var(--page-width) - 2 * var(--gutter));
+  padding: clamp(3.5rem, 8vw, 6.5rem) 0;
+  width: calc(100% - 2 * var(--gutter));
+}
+
+.band > .text-link {
+  display: inline-block;
+  margin-top: var(--space-8);
+}
+
+.band--split {
+  display: grid;
+  gap: var(--space-12);
+  grid-template-columns: 1fr 1.1fr;
+}
+
+.band--split .text-link {
+  display: inline-block;
+  margin-top: var(--space-6);
+}
+
+.need-list,
+.work-strip,
+.work-grid,
+.steps,
+.contact-list,
+.review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.need-list li + li {
+  border-top: 1px solid var(--border-default);
+}
+
+.need-list a {
+  align-items: baseline;
+  color: inherit;
+  display: grid;
+  gap: var(--space-1) var(--space-8);
+  grid-template-columns: 1fr 1fr;
+  padding: var(--space-6) 0;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.need-list__need {
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+}
+
+.need-list__answer {
+  color: var(--palette-gray-300);
+}
+
+.need-list a:hover .need-list__need {
+  color: var(--accent-primary);
+}
+
+.work-strip {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.work-grid {
+  columns: 2;
+  column-gap: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+.work-grid li {
+  break-inside: avoid;
+  padding-bottom: var(--space-8);
+}
+
+.work {
+  margin: 0;
+}
+
+.work img {
+  border-radius: var(--radius-lg);
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.work-strip .work img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.work figcaption {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+}
+
+.work figcaption span {
+  color: var(--palette-gray-300);
+}
+
+.steps {
+  counter-reset: step;
+  display: grid;
+  gap: var(--space-8) var(--space-6);
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.steps li {
+  border-top: 2px solid var(--palette-gray-600);
+  counter-increment: step;
+  padding-top: var(--space-4);
+}
+
+.steps h3::before {
+  color: var(--accent-primary);
+  content: counter(step) '. ';
+  font-variant-numeric: tabular-nums;
+}
+
+.steps p {
+  color: var(--palette-gray-300);
   margin-top: var(--space-2);
 }
 
-.chip-row-label {
-  display: block;
-  font-size: var(--font-size-scale-small);
-  color: var(--text-secondary);
-  margin-top: var(--space-4);
+.material-list {
+  margin: 0;
 }
 
-.chip-row-label:first-of-type {
-  margin-top: var(--space-6);
+.material-list div {
+  align-items: baseline;
+  border-bottom: 1px solid var(--border-default);
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  padding: var(--space-4) 0;
 }
 
-.placeholder-note {
-  border: 1px dashed var(--border-hover);
-  background: var(--bg-surface);
+.material-list dt {
+  font-size: 1.375rem;
+}
+
+.material-list dd {
+  color: var(--palette-gray-300);
+  margin: 0;
+}
+
+.review-list {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.closing {
+  background: var(--accent-primary);
+  color: var(--accent-primary-foreground);
+  padding: clamp(4rem, 9vw, 7rem) var(--gutter);
+}
+
+.closing > * {
+  margin-inline: auto;
+  max-width: calc(var(--page-width) - 2 * var(--gutter));
+}
+
+.closing h2 {
+  font-size: var(--type-hero);
+}
+
+.closing .cta-link {
+  background: transparent;
+  border-color: var(--accent-primary-foreground);
+  color: inherit;
+}
+
+.closing .cta-link--primary {
+  background: var(--accent-primary-foreground);
+  color: var(--text-primary);
+}
+
+.closing :focus-visible {
+  outline-color: var(--accent-primary-foreground);
+}
+
+/* Inner pages */
+
+.page {
+  display: grid;
+  gap: var(--space-12);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  margin: 0 auto;
+  max-width: var(--page-width);
+  padding: clamp(3rem, 7vw, 5.5rem) var(--gutter);
+}
+
+.page > :is(section, ul, form, .table-scroll, .two-lists) {
+  width: 100%;
+}
+
+.page h1 {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  margin: 0 0 var(--space-4);
+}
+
+.page h2 {
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+  margin-bottom: var(--space-6);
+}
+
+.page__closing {
+  align-items: center;
+  border-top: 1px solid var(--border-default);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  justify-content: space-between;
+  padding-top: var(--space-8);
+  width: 100%;
+}
+
+.two-lists {
+  display: grid;
+  gap: var(--space-12);
+  grid-template-columns: 1fr 1fr;
+}
+
+.two-lists ul {
+  list-style: disc;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.two-lists li {
+  padding: var(--space-1) 0;
+}
+
+.two-lists li::marker {
+  color: var(--accent-primary);
+}
+
+.note {
+  background: var(--surface-soft);
+  border-radius: var(--radius-lg);
+  color: var(--palette-gray-300);
+  max-width: 44rem;
+  padding: var(--space-6);
+}
+
+.note strong {
+  color: var(--text-primary);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  border-collapse: collapse;
+  min-width: 44rem;
+  width: 100%;
+}
+
+.table-scroll :is(th, td) {
+  border-bottom: 1px solid var(--border-default);
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table-scroll thead th {
   color: var(--text-secondary);
-  padding: var(--space-3);
+  font-weight: 500;
+}
+
+.table-scroll tbody th {
+  font-size: 1.25rem;
+}
+
+.faq details {
+  border-bottom: 1px solid var(--border-default);
+  max-width: 48rem;
+}
+
+.faq summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: var(--space-4) 0;
+}
+
+.faq p {
+  color: var(--palette-gray-300);
+  padding-bottom: var(--space-6);
+}
+
+.founder-photo {
+  border-radius: var(--radius-lg);
+  height: auto;
+  max-width: min(100%, 32rem);
+}
+
+.contact-list li {
+  align-items: baseline;
+  border-bottom: 1px solid var(--border-default);
+  display: grid;
+  gap: var(--space-1) var(--space-8);
+  grid-template-columns: 9rem 1fr;
+  padding: var(--space-4) 0;
+}
+
+.contact-list span {
+  color: var(--text-secondary);
+}
+
+.contact-list a {
+  color: var(--text-primary);
+  font-size: clamp(1.125rem, 1rem + 1vw, 1.625rem);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.prose {
+  max-width: 42rem;
+  overflow-wrap: break-word;
+}
+
+.prose :is(p, ul, ol, table, blockquote, pre) {
+  color: var(--palette-gray-300);
+  margin: 0 0 var(--space-4);
+}
+
+.prose :is(h2, h3, h4) {
+  margin: var(--space-8) 0 var(--space-3);
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.4em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li::marker {
+  color: var(--accent-primary);
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose :is(a, strong) {
+  color: var(--text-primary);
+}
+
+.prose a {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-primary);
+  text-underline-offset: 0.25em;
+}
+
+.prose pre {
+  background: var(--surface-soft);
+  overflow-x: auto;
+  padding: var(--space-4);
+}
+
+/* Request form */
+
+.request-form {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: 1fr 1fr;
+  max-width: 48rem;
+}
+
+.field {
+  align-content: start;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field > span:first-child {
+  font-weight: 650;
+}
+
+.field--wide {
+  grid-column: 1 / -1;
+}
+
+.field :is(input, select, textarea) {
+  background: var(--surface-soft);
+  border: 1px solid var(--palette-gray-500);
   border-radius: var(--radius-md);
-  font-size: var(--font-size-scale-small);
+  box-sizing: border-box;
+  color: var(--text-primary);
+  font: inherit;
+  min-height: 3rem;
+  padding: var(--space-3);
+  width: 100%;
+}
+
+.field ::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.field [aria-invalid='true'] {
+  border-color: #ff8f8f;
+}
+
+.field__error {
+  color: #ffa3a3;
+}
+
+.request-form__privacy {
+  color: var(--text-secondary);
   margin-top: var(--space-3);
 }
 
-.placeholder-note:first-child {
-  margin-top: var(--space-6);
+.request-result {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 48rem;
+}
+
+.request-result h2 {
+  margin: 0;
+}
+
+.request-result .cta-row {
+  margin: 0;
+}
+
+.request-result pre {
+  background: var(--surface-soft);
+  border-radius: var(--radius-lg);
+  font: inherit;
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: var(--space-6);
+  white-space: pre-wrap;
+}
+
+.request-result .text-link {
+  justify-self: start;
+}
+
+/* Footer */
+
+.site-footer {
+  color: var(--palette-gray-300);
+  padding: var(--space-16) var(--gutter) var(--space-8);
+}
+
+.site-footer__grid {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  margin: 0 auto;
+  max-width: calc(var(--page-width) - 2 * var(--gutter));
+}
+
+.site-footer__payoff {
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  margin-bottom: var(--space-4);
+}
+
+.site-footer address {
+  display: grid;
+  font-style: normal;
+  justify-items: start;
+}
+
+.site-footer h2 {
+  font-size: 1rem;
+  margin: 0 0 var(--space-3);
+}
+
+.site-footer a {
+  color: inherit;
+  display: inline-block;
+  padding: var(--space-1) 0;
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.site-footer__bottom {
+  border-top: 1px solid var(--border-default);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-8);
+  justify-content: space-between;
+  margin: var(--space-12) auto 0;
+  max-width: calc(var(--page-width) - 2 * var(--gutter));
+  padding-top: var(--space-6);
+}
+
+@media (max-width: 1023px) {
+  .site-header__toggle {
+    display: block;
+  }
+
+  .site-nav {
+    display: none;
+    width: 100%;
+  }
+
+  .site-nav[data-open='true'] {
+    align-items: stretch;
+    display: grid;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+  }
+
+  .site-nav ul {
+    align-items: stretch;
+    display: grid;
+    gap: 0;
+  }
 }
 
 @media (max-width: 767px) {
-  .home-section {
-    padding: var(--space-8) var(--space-4);
+  .hero {
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: var(--space-8);
   }
 
-  .site-header {
-    padding: var(--space-3) var(--space-4);
+  .layered-object {
+    max-height: 22rem;
+  }
+
+  .band--split,
+  .two-lists,
+  .request-form,
+  .need-list a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-strip,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-grid {
+    columns: 1;
+  }
+
+  .contact-list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .table-scroll table {
+    min-width: 0;
+  }
+
+  .table-scroll :is(table, tbody, tr, tbody th, td) {
+    display: block;
+  }
+
+  .table-scroll thead {
+    display: none;
+  }
+
+  .table-scroll tr {
+    border-bottom: 1px solid var(--border-default);
+    padding: var(--space-4) 0;
+  }
+
+  .table-scroll :is(tbody th, td) {
+    border: 0;
+    padding: var(--space-1) 0;
+  }
+
+  .table-scroll td::before {
+    color: var(--text-secondary);
+    content: attr(data-label) ': ';
+  }
+
+  .site-footer__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .site-footer__grid > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layered-object__layer {
+    animation: none;
   }
 }

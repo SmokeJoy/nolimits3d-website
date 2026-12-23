@@ -1,36 +1,40 @@
+import { faqs, founder, steps } from '../../../content/site';
 import { PageLayout } from './PageLayout';
 
-/**
- * `/nolimits3d/chi-siamo` -- "Posso fidarmi?" (`DOC-UX-001`, "Domanda per
- * pagina"). Per the Sprint 2 task packet (item 1), this page's content is
- * the same placeholder category already shipped on the homepage's
- * `TrustSection` (`apps/web/src/routes/public/home/TrustSection.tsx`):
- * Andrea's photo, first-person bio, and the quality/pricing/materials
- * claims. The exact same placeholder strings are reused verbatim here, not
- * reworded -- the task packet is explicit that unconfirmed facts don't get
- * new invented wording just because they appear on a second page.
- */
 export function ChiSiamoPage() {
   return (
-    <PageLayout>
-      <p className="home-section__question">Posso fidarmi?</p>
-      <p className="placeholder-note">
-        [PLACEHOLDER: foto autentica di Andrea in laboratorio — in attesa del Brand Asset Gate.]
-      </p>
-      <p className="placeholder-note">
-        [PLACEHOLDER: presentazione in prima persona di Andrea — biografia da confermare.]
-      </p>
-      <p className="placeholder-note">
-        [PLACEHOLDER: dettagli su controllo qualità, prezzi trasparenti, rapporto diretto e
-        materiali — da confermare con Andrea prima della pubblicazione.]
-      </p>
-      <p className="placeholder-note">
-        [PLACEHOLDER: FAQ — domande e risposte da definire con Andrea.]
-      </p>
-      <p className="placeholder-note">
-        [PLACEHOLDER: recensioni verificabili — in attesa di raccolta e consenso alla
-        pubblicazione.]
-      </p>
+    <PageLayout
+      heading="Un laboratorio, una persona"
+      lede="Sono Andrea, e NoLimits3D è il mio laboratorio di stampa 3D a Frosinone. Quando mi contatti parli direttamente con me."
+    >
+      {founder.photo ? (
+        <img className="founder-photo" src={founder.photo.src} alt={founder.photo.alt} />
+      ) : null}
+      {founder.story.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+      <section aria-labelledby="about-method">
+        <h2 id="about-method">Come lavoro</h2>
+        <ol className="steps">
+          {steps.map((step) => (
+            <li key={step.title}>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section aria-labelledby="about-faq">
+        <h2 id="about-faq">Domande frequenti</h2>
+        <div className="faq">
+          {faqs.map((faq) => (
+            <details key={faq.question}>
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
     </PageLayout>
   );
 }

@@ -1,52 +1,57 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 
-import { alwaysAccessibleLinks, primaryNavSections } from './navigation';
+import { primaryNavSections, requestLink } from './navigation';
 
-/**
- * Global site header: brand mark, the six primary IA sections
- * (`DOC-UX-001`) and the "always accessible" utility links.
- *
- * Deliberately not a JS/CSS collapsible "hamburger" menu: every link is
- * always present in the DOM and always visible, laid out with CSS
- * `flex-wrap` (`public-layout.css`). That trades a denser header on narrow
- * viewports for zero hidden/toggle state -- nothing to break when resized,
- * fully usable without hover, fully keyboard-reachable via native `<a>`
- * focus order, and works with CSS or JavaScript disabled. `@atlas/ui` has no
- * drawer/accordion primitive in the M-002 inventory this task is scoped to,
- * so a hand-rolled disclosure widget would be new, untested surface area for
- * a Sprint 1 structural skeleton.
- *
- * The `command` boundary (`apps/web/src/routes/command/`) is never
- * referenced here -- it must stay unlinked from every navigation surface
- * (FE-NF-003, enforced by `scripts/guards/scope-guard.mjs` and regression
- * tests in `apps/web/src/test/command-privacy.test.tsx`).
- */
 export function GlobalNav() {
+  const { pathname } = useLocation();
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenPath(null);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
+
   return (
     <header className="site-header">
       <Link to="/" className="site-header__brand">
-        NoLimits3D
+        NoLimits<span>3D</span>
       </Link>
-      <div className="site-header__nav-group">
-        <nav aria-label="Navigazione principale">
-          <ul className="site-nav__list">
-            {primaryNavSections.map((link) => (
-              <li key={link.to}>
-                <Link to={link.to}>{link.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-label="Link sempre accessibili">
-          <ul className="utility-nav__list">
-            {alwaysAccessibleLinks.map((link) => (
-              <li key={link.to}>
-                <Link to={link.to}>{link.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
+      <button
+        type="button"
+        className="site-header__toggle"
+        aria-expanded={open}
+        aria-controls="site-menu"
+        onClick={() => {
+          setOpenPath(open ? null : pathname);
+        }}
+      >
+        {open ? 'Chiudi' : 'Menu'}
+      </button>
+      <nav
+        id="site-menu"
+        aria-label="Navigazione principale"
+        className="site-nav"
+        data-open={open ? 'true' : 'false'}
+      >
+        <ul>
+          {primaryNavSections.map((link) => (
+            <li key={link.to}>
+              <NavLink to={link.to}>{link.label}</NavLink>
+            </li>
+          ))}
+        </ul>
+        <Link to={requestLink.to} className="cta-link cta-link--primary cta-link--small">
+          {requestLink.label}
+        </Link>
+      </nav>
     </header>
   );
 }

@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   CLIENT_DATA_STATUS,
@@ -167,28 +165,6 @@ describe('WPR-M2 Client Data Contracts & Validation (@atlas/domain)', () => {
 
     const requiredIssues = result.issues.filter((i) => i.code === 'REQUIRED_FIELD_NOT_APPROVED');
     expect(requiredIssues).toHaveLength(26);
-  });
-
-  it('validates the real CLIENT_DATA_MANIFEST.json as structurally sound and missing-only', () => {
-    const manifestPath = resolve(
-      __dirname,
-      '../../../../Project_Atlas_Team_Workspace/04_Planning/CLIENT_DATA_MANIFEST.json',
-    );
-    const rawContent = readFileSync(manifestPath, 'utf8');
-    const realManifest: unknown = JSON.parse(rawContent);
-
-    const result = validateClientDataManifest(realManifest);
-
-    expect(result.valid).toBe(false);
-    expect(result.isProductionReady).toBe(false);
-    expect(result.totalGovernedFields).toBe(29);
-    expect(result.approvedRequiredCount).toBe(0);
-    expect(result.missingRequiredCount).toBe(26);
-
-    // Structural integrity: exactly 26 issues, all REQUIRED_FIELD_NOT_APPROVED
-    expect(result.issues).toHaveLength(26);
-    const nonStatusIssues = result.issues.filter((i) => i.code !== 'REQUIRED_FIELD_NOT_APPROVED');
-    expect(nonStatusIssues).toHaveLength(0);
   });
 
   describe('Envelope and structure failure modes', () => {

@@ -1,34 +1,48 @@
-import { siteContact } from '../navigation';
+import { Link } from 'react-router-dom';
+
+import { whatsappUrl } from '../../../content/request-message';
+import { requestLink, siteContact } from '../navigation';
 import { PageLayout } from './PageLayout';
 
-/**
- * `/nolimits3d/contatti` -- "Come posso parlare direttamente con Andrea?"
- * (`DOC-UX-001`). Per the task packet (item 4), this page is NOT
- * placeholder: it reuses the real, already-verified contact details from
- * `navigation.ts`'s `siteContact` -- the same source `Footer.tsx` already
- * renders, verified byte-for-byte against `apps/legacy-web` in Sprint 1 --
- * with direct `mailto:`/`tel:` links. A contact form is explicitly out of
- * scope: no backend exists in this milestone.
- */
 export function ContattiPage() {
   return (
-    <PageLayout>
-      <p className="home-section__lede">
-        Parla direttamente con Andrea via email o telefono. Il laboratorio è operativo ma privato,
-        non aperto al pubblico (vedi la pagina Eventi per le occasioni di incontro dal vivo).
+    <PageLayout
+      heading="Parla con Andrea"
+      lede="Scegli il modo che preferisci. Se hai una foto o un file del progetto, WhatsApp è il più comodo."
+      closing={false}
+    >
+      <ul className="contact-list">
+        <li>
+          <span>WhatsApp</span>
+          <a
+            href={whatsappUrl(
+              siteContact.phoneHref,
+              'Ciao Andrea, ho visto il sito e vorrei chiederti…',
+            )}
+            rel="noreferrer"
+          >
+            Scrivi un messaggio
+          </a>
+        </li>
+        <li>
+          <span>Telefono</span>
+          <a href={siteContact.phoneHref}>{siteContact.phone}</a>
+        </li>
+        <li>
+          <span>Email</span>
+          <a href={`mailto:${siteContact.email}`}>{siteContact.email}</a>
+        </li>
+      </ul>
+      <p className="note">
+        <strong>Laboratorio privato.</strong> {siteContact.addressLines.join(', ')}. Non è aperto al
+        pubblico: per ritiri e consegne ci accordiamo prima.
       </p>
-      <address className="content-page__contact">
-        <a href={`mailto:${siteContact.email}`}>{siteContact.email}</a>
-        <a href={siteContact.phoneHref}>{siteContact.phone}</a>
-        <span>
-          {siteContact.addressLines.map((line) => (
-            <span key={line}>
-              {line}
-              <br />
-            </span>
-          ))}
-        </span>
-      </address>
+      <p>
+        Vuoi spiegare bene il progetto?{' '}
+        <Link to={requestLink.to} className="text-link">
+          Usa la richiesta guidata
+        </Link>
+      </p>
     </PageLayout>
   );
 }

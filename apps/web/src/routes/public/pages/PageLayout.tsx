@@ -1,31 +1,34 @@
 import type { ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
-import { Breadcrumbs } from './Breadcrumbs';
-import './content-pages.css';
-import { getPageTitle } from './pageMeta';
+import { requestLink } from '../navigation';
 
 interface PageLayoutProps {
-  children: ReactNode;
+  readonly heading: string;
+  readonly lede?: string;
+  /** Hides the closing invitation on pages that already are the contact step. */
+  readonly closing?: boolean;
+  readonly children: ReactNode;
 }
 
-/**
- * Shared wrapper for every M-003 Sprint 2 content destination page
- * (`TSK-M003-WEB-D2`): a breadcrumb trail plus a single real `<h1>`, both
- * derived from the current route via `navigation.ts` (`pageMeta.ts`), never
- * hardcoded per page. The `data-testid` is likewise derived from the
- * pathname so every route gets a distinct, predictable test hook without
- * each page component declaring its own.
- */
-export function PageLayout({ children }: PageLayoutProps) {
+export function PageLayout({ heading, lede, closing = true, children }: PageLayoutProps) {
   const { pathname } = useLocation();
-  const testId = `content-page${pathname === '/' ? '' : pathname.replaceAll('/', '-')}`;
 
   return (
-    <div className="content-page" data-testid={testId}>
-      <Breadcrumbs pathname={pathname} />
-      <h1 className="content-page__heading">{getPageTitle(pathname)}</h1>
+    <div className="page" data-testid={`content-page${pathname.replaceAll('/', '-')}`}>
+      <header className="page__header">
+        <h1>{heading}</h1>
+        {lede ? <p className="lede">{lede}</p> : null}
+      </header>
       {children}
+      {closing ? (
+        <aside className="page__closing" aria-label="Prossimo passo">
+          <p>Hai un progetto in mente? Il preventivo è gratuito.</p>
+          <Link to={requestLink.to} className="cta-link cta-link--primary">
+            {requestLink.label}
+          </Link>
+        </aside>
+      ) : null}
     </div>
   );
 }

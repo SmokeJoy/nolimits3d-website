@@ -16,10 +16,11 @@
     "@atlas/config": "workspace:*",
     "@atlas/domain": "workspace:*",
     "@atlas/ui": "workspace:*",
+    "@fontsource-variable/archivo": "5.3.1",
     "@supabase/supabase-js": "2.112.1",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "react-router-dom": "7.18.2"
+    "react-router-dom": "7.18.8"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
@@ -31,6 +32,7 @@
     "@vitejs/plugin-react": "6.0.3",
     "axe-core": "4.12.1",
     "jsdom": "29.1.1",
+    "marked": "18.4.4",
     "vite": "8.1.6",
     "vitest": "4.1.12"
   }

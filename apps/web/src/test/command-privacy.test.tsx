@@ -52,11 +52,9 @@ describe('Command boundary privacy (M001-B)', () => {
     await screen.findByTestId('route-boundary-public');
 
     const primaryNav = screen.getByRole('navigation', { name: 'Navigazione principale' });
-    const utilityNav = screen.getByRole('navigation', { name: 'Link sempre accessibili' });
     const footer = screen.getByRole('contentinfo');
 
     expect(commandLinks(primaryNav)).toHaveLength(0);
-    expect(commandLinks(utilityNav)).toHaveLength(0);
     expect(commandLinks(footer)).toHaveLength(0);
   });
 

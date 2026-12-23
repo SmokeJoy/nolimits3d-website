@@ -80,6 +80,7 @@ describe('Shared workspace packages (M001-B / M001-C)', () => {
       'TabsList',
       'TabsPanel',
       'TabsTab',
+      'Textarea',
       'Toaster',
       'toast',
     ]);

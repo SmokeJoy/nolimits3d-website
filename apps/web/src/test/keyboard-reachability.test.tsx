@@ -93,25 +93,3 @@ describe('Footer keyboard reachability (TSK-M003-WEB-D4)', () => {
     }
   });
 });
-
-describe('Intent card keyboard reachability (TSK-M003-WEB-D4, HOME-F-002)', () => {
-  it('keeps every homepage intent card a real, focusable <a>, not a click-only div', () => {
-    renderAt('/');
-
-    const heroSection = screen.getByTestId('home-section-hero');
-    const cardLinks = within(heroSection).getAllByRole('link', {
-      name: /Realizza|Esplora|Servizi|Realizzazioni|Eventi|NoLimits3D/,
-    });
-    // The six intent cards plus the two hero CTAs below them.
-    expect(cardLinks.length).toBeGreaterThanOrEqual(6);
-
-    for (const link of cardLinks) {
-      expect(link.tagName).toBe('A');
-      expect(link).toHaveAttribute('href');
-      expect(link.getAttribute('tabindex')).not.toBe('-1');
-
-      link.focus();
-      expect(link).toHaveFocus();
-    }
-  });
-});

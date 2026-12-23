@@ -1,29 +1,35 @@
-import { StatusIndicator } from '@atlas/ui';
-
+import { events } from '../../../content/site';
+import { siteContact } from '../navigation';
 import { PageLayout } from './PageLayout';
 
-/**
- * `/eventi` -- "Posso incontrare NoLimits3D dal vivo?" (`DOC-UX-001`). The
- * private-lab notice is real spec text -- already shipped identically on
- * the homepage's `EventsSection`
- * (`apps/web/src/routes/public/home/EventsSection.tsx`) -- not a
- * placeholder: the wireframe states the lab's private nature as a hard
- * requirement ("natura privata del laboratorio"). The event calendar
- * itself is placeholder: no real event data exists yet (task packet
- * item 7).
- */
+const dateFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'Europe/Rome' });
+
 export function EventiPage() {
   return (
-    <PageLayout>
-      <p className="home-section__question">Posso incontrare NoLimits3D dal vivo?</p>
-      <StatusIndicator
-        status="info"
-        label="Laboratorio operativo privato, non aperto al pubblico."
-      />
-      <p className="placeholder-note">
-        [PLACEHOLDER: calendario eventi e fiere — luogo, data e disponibilità da confermare con
-        Andrea.]
-      </p>
+    <PageLayout
+      heading="Incontriamoci dal vivo"
+      lede="Il laboratorio è privato, ma alle fiere puoi toccare i pezzi con mano."
+    >
+      {events.length > 0 ? (
+        <ul className="contact-list">
+          {events.map((event) => (
+            <li key={`${event.name}-${event.date}`}>
+              <span>{dateFormat.format(new Date(event.date))}</span>
+              <strong>
+                {event.name}, {event.place}
+              </strong>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>
+          In questo momento non ci sono date in programma. Le prossime le annuncio su{' '}
+          <a href={siteContact.instagram} rel="noreferrer" className="text-link">
+            Instagram
+          </a>
+          .
+        </p>
+      )}
     </PageLayout>
   );
 }

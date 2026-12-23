@@ -6,6 +6,8 @@ import { defineConfig, type Plugin } from 'vite';
 import { configDefaults } from 'vitest/config';
 
 import { buildSitemapXml } from './scripts/generate-sitemap';
+import { markdownPlugin } from './scripts/markdown';
+import { prerenderPlugin } from './scripts/prerender';
 import { buildSecurityMetaTags } from './scripts/security-headers';
 
 /**
@@ -51,8 +53,31 @@ function securityHeadersPlugin(): Plugin {
   };
 }
 
+/**
+ * The site stays hidden from search engines until launch: only a build with
+ * `ATLAS_LAUNCH=1` drops the site-wide `noindex`.
+ */
+function launchPlugin(): Plugin {
+  return {
+    name: 'atlas-launch',
+    apply: 'build',
+    transformIndexHtml(html) {
+      return process.env['ATLAS_LAUNCH'] === '1'
+        ? html.replace('<meta name="robots" content="noindex" />', '')
+        : html;
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), sitemapPlugin(), securityHeadersPlugin()],
+  plugins: [
+    markdownPlugin(),
+    react(),
+    sitemapPlugin(),
+    securityHeadersPlugin(),
+    launchPlugin(),
+    prerenderPlugin(),
+  ],
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

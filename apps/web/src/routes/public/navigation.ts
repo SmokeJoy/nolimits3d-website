@@ -1,147 +1,143 @@
-/**
- * Navigation data for the public site shell (M-003 Sprint 1, TSK-M003-WEB-D1).
- *
- * Source of truth: `NoLimits3D_Documentation_v0.96/04_Experience/01_Information_Architecture.md`
- * (`DOC-UX-001`). Labels for the six primary sections are copied verbatim from
- * the document's "Navigazione primaria candidata" list; hrefs come from its
- * "Sitemap pubblica" block. The "always accessible" items reuse the exact
- * item list from the same document ("Sempre accessibili: ...").
- *
- * Sub-page labels (footer sitemap) have no verbatim UI label in the source
- * document -- it only lists URL slugs (e.g. `richiedi-progetto`). Those
- * labels are mechanical, literal readbacks of the approved slugs (spacing +
- * capitalization only), not invented marketing wording.
- */
+import { services } from '../../content/site';
+
+/** Navigation, contact details, page metadata and redirects of the public site. */
 
 export interface NavLink {
   readonly label: string;
   readonly to: string;
 }
 
-/** The six primary IA sections, in the order given by DOC-UX-001. */
 export const primaryNavSections: readonly NavLink[] = [
-  { label: 'Realizza', to: '/realizza' },
-  { label: 'Esplora', to: '/esplora' },
   { label: 'Servizi', to: '/servizi' },
   { label: 'Realizzazioni', to: '/realizzazioni' },
-  { label: 'Eventi', to: '/eventi' },
-  { label: 'NoLimits3D', to: '/nolimits3d' },
-];
-
-/**
- * DOC-UX-001: "Sempre accessibili: Catalogo, configuratore lanterne,
- * richiesta/preventivo, account, carrello, ricerca e contatti."
- *
- * "richiesta/preventivo" is kept as a single combined item, per the source
- * document's own slash notation, pointed at `/realizza/richiedi-progetto`
- * (the sitemap's entry point for that intent; `/realizza/preventivo-stampa-3d`
- * is reachable from there once that page ships).
- */
-export const alwaysAccessibleLinks: readonly NavLink[] = [
-  { label: 'Catalogo', to: '/esplora/catalogo' },
-  { label: 'Configuratore lanterne', to: '/realizza/configuratore-lanterne' },
-  { label: 'Richiesta/preventivo', to: '/realizza/richiedi-progetto' },
-  { label: 'Account', to: '/account' },
-  { label: 'Carrello', to: '/carrello' },
-  { label: 'Ricerca', to: '/ricerca' },
+  { label: 'Materiali', to: '/materiali' },
+  { label: 'Guide', to: '/blog' },
+  { label: 'Chi siamo', to: '/nolimits3d/chi-siamo' },
   { label: 'Contatti', to: '/nolimits3d/contatti' },
 ];
 
-export interface FooterSection {
-  readonly heading: string;
-  readonly to: string;
-  readonly links: readonly NavLink[];
-}
+export const requestLink: NavLink = {
+  label: 'Chiedi un preventivo',
+  to: '/realizza/richiedi-progetto',
+};
 
-/**
- * Full public sitemap (`DOC-UX-001`, "Sitemap pubblica"), grouped by the same
- * six primary sections used in the header. `Realizzazioni` and `Eventi` are
- * leaf routes in the source sitemap (no children), so they carry no sub-links.
- */
-export const footerSitemapSections: readonly FooterSection[] = [
-  {
-    heading: 'Realizza',
-    to: '/realizza',
-    links: [
-      { label: 'Richiedi progetto', to: '/realizza/richiedi-progetto' },
-      { label: 'Preventivo stampa 3D', to: '/realizza/preventivo-stampa-3d' },
-      { label: 'Configuratore lanterne', to: '/realizza/configuratore-lanterne' },
-      { label: 'Assistenza stampanti 3D', to: '/realizza/assistenza-stampanti-3d' },
-    ],
-  },
-  {
-    heading: 'Esplora',
-    to: '/esplora',
-    links: [
-      { label: 'Catalogo', to: '/esplora/catalogo' },
-      { label: 'Ispirati', to: '/esplora/ispirati' },
-      { label: 'Arte in stampa 3D', to: '/esplora/arte-in-stampa-3d' },
-      { label: 'HueForge', to: '/esplora/hueforge' },
-    ],
-  },
+export const footerSections: readonly { heading: string; links: readonly NavLink[] }[] = [
   {
     heading: 'Servizi',
-    to: '/servizi',
-    links: [
-      { label: 'Stampa 3D', to: '/servizi/stampa-3d' },
-      { label: 'Progettazione 3D', to: '/servizi/progettazione-3d' },
-      { label: 'Prototipazione', to: '/servizi/prototipazione' },
-      { label: 'Ricambi personalizzati', to: '/servizi/ricambi-personalizzati' },
-      { label: 'Piccole serie', to: '/servizi/piccole-serie' },
-    ],
-  },
-  {
-    heading: 'Realizzazioni',
-    to: '/realizzazioni',
-    links: [],
-  },
-  {
-    heading: 'Eventi',
-    to: '/eventi',
-    links: [],
+    links: services.map((service) => ({ label: service.title, to: service.path })),
   },
   {
     heading: 'NoLimits3D',
-    to: '/nolimits3d',
     links: [
+      { label: 'Realizzazioni', to: '/realizzazioni' },
+      { label: 'Materiali', to: '/materiali' },
+      { label: 'Guide', to: '/blog' },
+      { label: 'Eventi', to: '/eventi' },
       { label: 'Chi siamo', to: '/nolimits3d/chi-siamo' },
-      { label: 'Metodo', to: '/nolimits3d/metodo' },
-      { label: 'Qualità', to: '/nolimits3d/qualita' },
-      { label: 'Contatti', to: '/nolimits3d/contatti' },
     ],
   },
 ];
 
-/**
- * Sitemap entries that sit outside the six primary sections
- * (`DOC-UX-001` top-level: `/blog`, `/account`, `/carrello`, `/printflow`).
- * PrintFlow carries an explicit "Coming Soon" marker in the component that
- * renders this list -- per the product boundary, it is never linked as an
- * active destination.
- */
-export const footerOtherLinks: readonly NavLink[] = [
-  { label: 'Blog', to: '/blog' },
-  { label: 'Account', to: '/account' },
-  { label: 'Carrello', to: '/carrello' },
-];
-
-/**
- * Real, already-live contact details reused from `apps/legacy-web`'s footer
- * (`apps/legacy-web/src/components/Footer.tsx`), per the M-003 charter:
- * already-live legal/contact links are real and reusable, unlike the
- * marketing copy around them. No pricing or threshold claims are reused --
- * the charter documents an unresolved 20 EUR vs 50 EUR discrepancy in that
- * copy, so none of it ships here.
- */
 export const siteContact = {
   email: 'nolimits.3d.print@gmail.com',
   phone: '+39 377 091 8590',
   phoneHref: 'tel:+393770918590',
-  addressLines: ['Via Dante Alighieri', '03100 Frosinone, FR'],
-  /**
-   * Legacy's real legal page. Not part of `DOC-UX-001`'s sitemap and not
-   * managed by this app's router (`apps/web/src/app/routes.tsx`), so this is
-   * a plain cross-app link rather than a router `Link`.
-   */
-  legalHref: '/legal',
+  addressLines: ['Via Dante Alighieri', '03100 Frosinone (FR)'],
+  instagram: 'https://www.instagram.com/nolimits_3d_print',
+  facebook: 'https://www.facebook.com/profile.php?id=61570487165349',
 } as const;
+
+export interface PageMeta {
+  readonly title: string;
+  readonly description: string;
+}
+
+export const pageMeta: Readonly<Record<string, PageMeta>> = {
+  '/': {
+    title: 'NoLimits3D · Stampa 3D su misura a Frosinone',
+    description:
+      'Stampa 3D, progettazione, prototipi e ricambi su misura a Frosinone e online. Racconta la tua idea e ricevi un preventivo gratuito.',
+  },
+  '/servizi': {
+    title: 'Servizi di stampa 3D',
+    description:
+      'Ricambi, stampa da file, progettazione, prototipi e piccole serie: scegli da dove partire.',
+  },
+  ...Object.fromEntries(
+    services.map((service) => [
+      service.path,
+      { title: service.title, description: `${service.summary} ${service.intro}` },
+    ]),
+  ),
+  '/realizzazioni': {
+    title: 'Realizzazioni',
+    description: 'Esempi di oggetti stampati in 3D: regali, modelli e pezzi funzionali.',
+  },
+  '/materiali': {
+    title: 'Materiali per la stampa 3D',
+    description: 'PLA, PETG, ABS, ASA e TPU a confronto: a cosa servono e quando evitarli.',
+  },
+  '/blog': {
+    title: 'Guide alla stampa 3D',
+    description:
+      'Guide pratiche su materiali, progettazione, costi, finitura e problemi di stampa.',
+  },
+  '/eventi': {
+    title: 'Eventi',
+    description: 'Fiere ed eventi dove incontrare NoLimits3D dal vivo.',
+  },
+  '/nolimits3d/chi-siamo': {
+    title: 'Chi siamo',
+    description:
+      'NoLimits3D è il laboratorio di stampa 3D di Andrea a Frosinone. Ecco come lavora, dall’idea alla consegna.',
+  },
+  '/nolimits3d/contatti': {
+    title: 'Contatti',
+    description: 'Parla direttamente con Andrea via WhatsApp, telefono o email.',
+  },
+  '/realizza/richiedi-progetto': {
+    title: 'Chiedi un preventivo',
+    description:
+      'Racconta cosa ti serve e invia la richiesta su WhatsApp o per email. Gratis e senza impegno.',
+  },
+  '/legal': {
+    title: 'Informazioni legali',
+    description: 'Privacy, cookie e condizioni del servizio NoLimits3D.',
+  },
+  '/printflow': {
+    title: 'PrintFlow (Coming Soon)',
+    description: 'PrintFlow è Coming Soon.',
+  },
+};
+
+/** Old and secondary addresses, kept working so existing links and search results do not break. */
+export const redirects: Readonly<Record<string, string>> = {
+  '/galleria': '/realizzazioni',
+  '/gallery': '/realizzazioni',
+  '/esplora': '/realizzazioni',
+  '/esplora/catalogo': '/realizzazioni',
+  '/esplora/ispirati': '/realizzazioni',
+  '/esplora/arte-in-stampa-3d': '/realizzazioni',
+  '/esplora/hueforge': '/realizzazioni',
+  '/chi-siamo': '/nolimits3d/chi-siamo',
+  '/about': '/nolimits3d/chi-siamo',
+  '/nolimits3d': '/nolimits3d/chi-siamo',
+  '/nolimits3d/metodo': '/nolimits3d/chi-siamo',
+  '/nolimits3d/qualita': '/nolimits3d/chi-siamo',
+  '/contatti': '/nolimits3d/contatti',
+  '/contact': '/nolimits3d/contatti',
+  '/preventivatore': '/realizza/richiedi-progetto',
+  '/realizza': '/realizza/richiedi-progetto',
+  '/realizza/preventivo-stampa-3d': '/realizza/richiedi-progetto',
+  '/realizza/configuratore-lanterne': '/realizza/richiedi-progetto',
+  '/realizza/assistenza-stampanti-3d': '/realizza/richiedi-progetto',
+  '/stampa-3d-cassino': '/servizi/stampa-3d',
+  '/stampa-3d-latina': '/servizi/stampa-3d',
+};
+
+/** `/printflow` is reachable but stays Coming Soon, so it is not offered to search engines. */
+const UNLISTED = new Set(['/printflow']);
+
+export function indexablePaths(): readonly string[] {
+  return Object.keys(pageMeta).filter((path) => !UNLISTED.has(path));
+}
